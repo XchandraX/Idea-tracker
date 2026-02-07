@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idea Vault</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/plugin/relativeTime.js"></script>
+    <script src="https://cdn.tiny.cloud/1/tmkn3fjkqruhxrxzucgpa2cmmd33kveh6xqfta2nqc1aopvv/tinymce/6/tinymce.min.js"
+        referrerpolicy="origin"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+    <div id="auth-container">
+        <div class="auth-card">
+            <div class="auth-panel">
+                <h1>Idea Vault 💡</h1>
+                <p>Simpan, lacak, dan wujudkan semua idemu di satu tempat.</p>
+            </div>
+
+            <div class="form-panel">
+                <form id="login-form">
+                    <h2>Selamat Datang Kembali!</h2>
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="contoh@email.com" required>
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                    <button type="submit">Login</button>
+
+                    <button type="button" id="google-login-btn" class="google-login-btn">
+                        <img src="https://www.google.com/favicon.ico" alt="Google Icon"
+                            style="width: 16px; height: 16px; margin-right: 8px;">
+                        Login dengan Google
+                    </button>
+                </form>
+
+                <form id="register-form" class="hidden">
+                    <h2>Buat Akun Baru</h2>
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" placeholder="contoh@email.com" required>
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" placeholder="Minimal 6 karakter" required>
+                    <button type="submit">Register</button>
+
+                    <button type="button" id="google-register-btn" class="google-login-btn">
+                        <img src="https://www.google.com/favicon.ico" alt="Google Icon"
+                            style="width: 16px; height: 16px; margin-right: 8px;">
+                        Daftar dengan Google
+                    </button>
+                </form>
+
+                <p id="auth-switcher">Belum punya akun? <a href="#">Register di sini</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-content" class="hidden">
+        <header>
+            <div id="header-left">
+                <h1>My Idea Vault</h1>
+            </div>
+            <div id="user-info">
+                <span id="user-email"></span>
+                <button id="theme-toggle-btn" title="Ubah Tema">☀️</button>
+                <button id="edit-name-btn" title="Ubah Nama Tampilan">✏️</button>
+                <button id="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <!-- Toast Notification -->
+        <div id="toast-notification" class="toast"></div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page-content active">
+            <div class="container">
+                <form id="idea-form">
+                    <h2>➕ Tambah Ide Baru</h2>
+
+                    <div class="form-group">
+                        <label for="idea-title">Judul Ide</label>
+                        <input type="text" id="idea-title" placeholder="Judul ide Anda..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="idea-description">Deskripsi Awal</label>
+                        <textarea id="idea-description" placeholder="Jelaskan ide Anda secara detail..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="idea-deadline">Tanggal Deadline</label>
+                            <input type="date" id="idea-deadline" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="idea-deadline-time">Waktu Deadline</label>
+                            <input type="time" id="idea-deadline-time" value="23:59">
+                        </div>
+                        <div class="form-group">
+                            <label for="idea-status">Status</label>
+                            <select id="idea-status">
+                                <option value="Pending">Pending</option>
+                                <option value="On Progress">On Progress</option>
+                                <option value="Done">Done</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="idea-tags">Tags (pisahkan dengan koma)</label>
+                        <input type="text" id="idea-tags" placeholder="web, design, project, ...">
+                    </div>
+
+                    <button type="submit" class="btn-primary">💾 Simpan Ide</button>
+                </form>
+
+                <div class="idea-list-container">
+                    <div class="toolbar">
+                        <div class="filter-options">
+                            <button class="filter-btn active" data-filter="all">Semua</button>
+                            <button class="filter-btn" data-filter="active">Aktif</button>
+                            <button class="filter-btn" data-filter="completed">Selesai</button>
+                        </div>
+
+                        <!-- TAMBAHKAN DROPDOWN SORTING DI SINI -->
+                        <div class="sort-container">
+                            <select id="sort-select" class="sort-select">
+                                <option value="newest">Terbaru</option>
+                                <option value="oldest">Terlama</option>
+                                <option value="deadline-asc">Deadline: Terdekat</option>
+                                <option value="deadline-desc">Deadline: Terjauh</option>
+                                <option value="title-asc">Judul: A-Z</option>
+                                <option value="title-desc">Judul: Z-A</option>
+                                <option value="status">Status</option>
+                            </select>
+                        </div>
+
+                        <div class="search-container">
+                            <div class="search-wrapper">
+                                <input type="search" id="search-input" placeholder="Cari ide atau tag...">
+                                <button id="clear-search" class="clear-search-btn" title="Hapus pencarian">×</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ideas-list">
+                        <!-- Ideas akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Detail Idea -->
+        <div id="detail-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <button id="close-detail-modal" class="close-modal-btn">×</button>
+                <form id="detail-form">
+                    <input type="hidden" id="detail-idea-id">
+
+                    <h2 id="detail-idea-title"></h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <div id="detail-idea-status" class="status-display"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Deadline</label>
+                            <div id="detail-idea-deadline" class="deadline-display"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Selesai</label>
+                            <div id="detail-completion-date" class="completion-display"></div>
+                        </div>
+                    </div>
+
+                    <!-- Deskripsi Awal -->
+                    <div class="form-group">
+                        <label>Deskripsi Awal</label>
+                        <div id="detail-original-description" class="description-display"></div>
+                    </div>
+
+                    <!-- Catatan Tambahan (Hanya untuk yang selesai) -->
+                    <div class="form-group" id="additional-notes-container">
+                        <label for="detail-additional-notes">Catatan Tambahan & Dokumentasi</label>
+                        <textarea id="detail-additional-notes"
+                            placeholder="Tambahkan catatan lengkap, dokumentasi kegiatan, atau refleksi setelah ide selesai..."></textarea>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="form-group">
+                        <label for="detail-idea-tags">Tags</label>
+                        <input type="text" id="detail-idea-tags" placeholder="web, design, project, ...">
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-primary">💾 Simpan Perubahan</button>
+                        <button type="button" id="mark-as-done-btn" class="btn-success hidden">✓ Tandai Selesai</button>
+                        <button type="button" id="reopen-idea-btn" class="btn-secondary hidden">↺ Buka Kembali</button>
+                        <button type="button" id="delete-idea-btn" class="btn-danger">🗑️ Hapus Ide</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Edit Name -->
+        <div id="edit-name-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h2>Ubah Nama Tampilan</h2>
+                <form id="edit-name-form">
+                    <div class="form-group">
+                        <input type="text" id="display-name-input" placeholder="Masukkan nama baru" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-primary">Simpan</button>
+                        <button type="button" id="cancel-edit-name" class="btn-secondary">Batal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+        <script type="module" src="auth.js"></script>
+        <script type="module" src="main.js"></script>
+    </div>
+</body>
+
+</html>
